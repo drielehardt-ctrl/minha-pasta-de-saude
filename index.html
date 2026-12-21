@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha Pasta de Saúde</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TOPO -->
+  <header class="topo">
+    <div class="topo-inner">
+      <a href="#inicio" class="marca">
+        <span class="marca-icone">+</span>
+        <span>Minha Pasta de Saúde</span>
+      </a>
+      <nav class="menu" id="menu">
+        <a href="#inicio" data-view="inicio">Início</a>
+        <a href="#ficha" data-view="ficha">Minha ficha</a>
+        <a href="#documentos" data-view="documentos">Documentos</a>
+        <a href="#compartilhar" data-view="compartilhar">Compartilhar</a>
+        <a href="#mudanca" data-view="mudanca">Mudei de cidade</a>
+        <a href="#sobre" data-view="sobre">Sobre</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- INÍCIO -->
+    <section class="view" id="view-inicio">
+      <div class="hero">
+        <h1>Mudou de cidade? Seu histórico de saúde vai junto.</h1>
+        <p>Os prontuários do SUS ainda não estão integrados em todas as cidades do país. Com a Minha Pasta de Saúde, você guarda alergias, remédios, vacinas e exames e mostra ao médico por QR Code, ou imprime quando quiser.</p>
+        <div class="hero-acoes">
+          <a class="btn btn-primario" href="#ficha">Preencher minha ficha</a>
+          <button class="btn btn-secundario" id="btn-exemplo" type="button">Ver com paciente fictícia</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINHA FICHA -->
+    <section class="view" id="view-ficha">
+      <h2>Minha ficha de saúde</h2>
+      <p class="sub">Tudo fica salvo só neste aparelho. Não temos acesso aos seus dados pessoais!</p>
+
+      <div class="card aviso-exemplo" id="aviso-exemplo" hidden>
+        <strong>👀 Você está vendo a paciente fictícia Maria.</strong>
+        <p class="sub">Para cadastrar os seus dados, comece uma ficha nova.</p>
+        <div class="linha-acoes">
+          <button class="btn btn-primario btn-pequeno" id="btn-ficha-nova" type="button">Começar minha ficha do zero</button>
+        </div>
+      </div>
+
+      <div class="linha-acoes acoes-topo">
+        <button class="btn btn-secundario" id="btn-imprimir-ficha" type="button">🖨️ Imprimir minha ficha</button>
+        <button class="btn btn-secundario" id="btn-fhir" type="button">⬇️ Exportar no padrão FHIR</button>
+      </div>
+
+      <!-- LER DOCUMENTO (OCR) -->
+      <div class="card destaque">
+        <h3>📷 Ler documento com a câmera</h3>
+        <p class="sub">Tire uma foto da receita, cartão de vacina ou exame. O app lê o texto e sugere o que preencher. A leitura acontece no seu aparelho.</p>
+        <div class="linha-acoes">
+          <label class="btn btn-primario arquivo">📷 Tirar foto ou escolher imagem
+            <input type="file" id="ocr-foto" accept="image/*" capture="environment" hidden>
+          </label>
+        </div>
+        <p class="sub pequeno" id="ocr-status" hidden></p>
+
+        <div id="ocr-resultado" hidden>
+          <h3 class="ocr-titulo">Encontramos estas informações</h3>
+          <p class="sub pequeno">Confira com o documento. Desmarque o que estiver errado.</p>
+          <ul class="itens" id="ocr-sugestoes"></ul>
+          <details class="ocr-detalhes">
+            <summary>Ver texto lido</summary>
+            <pre class="ocr-texto" id="ocr-texto"></pre>
+          </details>
+          <label class="check-linha"><input type="checkbox" id="ocr-guardar" checked> Guardar a foto na aba Documentos</label>
+          <div class="linha-acoes">
+            <button class="btn btn-primario" id="ocr-adicionar" type="button">Adicionar à minha ficha</button>
+            <button class="btn btn-secundario" id="ocr-cancelar" type="button">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="card" id="form-paciente" autocomplete="off">
+        <h3>Dados pessoais</h3>
+        <div class="grade">
+          <label>Nome completo<input name="nome" required></label>
+          <label>Data de nascimento<input name="nascimento" type="date"></label>
+          <label>Sexo
+            <select name="sexo">
+              <option value="">Prefiro não informar</option>
+              <option value="female">Feminino</option>
+              <option value="male">Masculino</option>
+              <option value="other">Outro</option>
+            </select>
+          </label>
+          <label>Tipo sanguíneo
+            <select name="tipoSanguineo">
+              <option value="">Não sei</option>
+              <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+            </select>
+          </label>
+          <label>Cartão SUS (CNS)<input name="cns" inputmode="numeric" placeholder="Opcional"></label>
+          <label>Cidade / UF atual<input name="cidade" placeholder="Ex.: Goiânia - GO"></label>
+          <label>Contato de emergência<input name="contatoNome" placeholder="Nome"></label>
+          <label>Telefone do contato<input name="contatoTelefone" inputmode="tel"></label>
+        </div>
+        <div class="linha-acoes">
+          <button class="btn btn-primario" type="submit">Salvar dados pessoais</button>
+        </div>
+      </form>
+
+      <div id="listas"></div>
+
+      <div class="card aviso-docs">
+        <strong>📁 Receitas, prontuários e exames em foto ou PDF</strong> ficam na aba <a href="#documentos">Documentos</a>.
+      </div>
+
+      <div class="linha-acoes centro apagar-dados">
+        <button class="btn btn-perigo" id="btn-apagar-tudo" type="button">🗑️ Apagar meus dados deste aparelho</button>
+      </div>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section class="view" id="view-documentos">
+      <h2>Meus documentos</h2>
+      <p class="sub">Receitas, prontuários, exames e cartões de vacina guardados no seu aparelho.</p>
+
+      <div class="caixa-email">
+        <strong>📧 Recebeu o prontuário do posto por e-mail ou WhatsApp?</strong>
+        <ol>
+          <li>Abra a mensagem e baixe o arquivo (PDF ou foto)</li>
+          <li>Toque em <strong>Arquivar prontuário recebido</strong></li>
+          <li>Escolha o arquivo que você baixou</li>
+        </ol>
+        <button class="btn btn-primario btn-pequeno" id="btn-arquivar-prontuario" type="button">📥 Arquivar prontuário recebido</button>
+      </div>
+
+      <div class="filtros" id="filtros-docs" role="tablist"></div>
+
+      <div class="linha-acoes acoes-topo">
+        <button class="btn btn-primario" id="btn-abrir-doc" type="button">+ Adicionar documento</button>
+      </div>
+
+      <form class="card form-item" id="form-doc" hidden>
+        <label>Tipo
+          <select name="tipo">
+            <option value="receita">💊 Receita</option>
+            <option value="prontuario">📋 Prontuário</option>
+            <option value="exame">🧪 Exame ou laudo</option>
+            <option value="vacina">💉 Cartão de vacina</option>
+            <option value="outro">📄 Outro</option>
+          </select>
+        </label>
+        <label>Nome do documento<input name="titulo" placeholder="Ex.: Receita Losartana" required></label>
+        <label>Data do documento<input name="data" type="date"></label>
+        <label>Unidade de saúde<input name="unidade" placeholder="Ex.: UBS Jardim Bolinha"></label>
+
+        <label data-so="receita">Remédio da receita
+          <select name="remedio"></select>
+        </label>
+        <label data-so="receita">Válida até<input name="validade" type="date"></label>
+
+        <label data-so="prontuario">Cidade / UF<input name="cidade" placeholder="Ex.: Goiânia - GO"></label>
+        <label data-so="prontuario">Período de atendimento<input name="periodo" placeholder="Ex.: 2019 a 2023"></label>
+
+        <label>Foto ou PDF<input name="arquivo" type="file" accept="image/*,application/pdf" required></label>
+        <div class="linha-acoes">
+          <button class="btn btn-primario btn-pequeno" type="submit">Guardar</button>
+          <button class="btn btn-secundario btn-pequeno" type="button" id="btn-cancelar-doc">Cancelar</button>
+        </div>
+      </form>
+
+      <div id="docs-lista"></div>
+    </section>
+
+    <!-- COMPARTILHAR -->
+    <section class="view" id="view-compartilhar">
+      <h2>Compartilhar com um profissional</h2>
+      <p class="sub">Você escolhe o que mostrar e por quanto tempo. O resumo vai dentro do próprio QR Code.</p>
+
+      <div class="card">
+        <h3>O que compartilhar?</h3>
+        <div class="checks" id="checks-secoes"></div>
+
+        <label class="check-linha check-origem">
+          <input type="checkbox" id="chk-origem">
+          <span>Incluir onde e por quem foi atendida
+            <span class="sub pequeno">Deixa o QR Code mais detalhado, porém mais difícil de ler.</span></span>
+        </label>
+
+        <label class="validade">Validade do QR Code
+          <select id="sel-validade">
+            <option value="2">2 horas (uma consulta)</option>
+            <option value="24" selected>24 horas</option>
+            <option value="168">7 dias</option>
+            <option value="720">30 dias</option>
+          </select>
+        </label>
+
+        <button class="btn btn-primario" id="btn-gerar" type="button">Gerar QR Code</button>
+      </div>
+
+      <div class="card qr-card" id="qr-area" hidden>
+        <div class="qr-imagem" id="qr-imagem"></div>
+        <p class="qr-validade" id="qr-validade"></p>
+        <div class="linha-acoes centro">
+          <button class="btn btn-primario" id="btn-ampliar-qr" type="button">🔍 Ampliar QR Code</button>
+          <button class="btn btn-secundario" id="btn-copiar" type="button">Copiar link</button>
+          <a class="btn btn-secundario" id="link-previa" target="_blank" rel="noopener">Ver como o médico</a>
+        </div>
+        <p class="sub pequeno">Toque em "Ampliar QR Code", aumente o brilho da tela e peça ao profissional para escanear com a câmera do celular.</p>
+      </div>
+    </section>
+
+    <!-- MUDEI DE CIDADE -->
+    <section class="view" id="view-mudanca">
+      <h2>Mudei de cidade</h2>
+      <p class="sub">Gere um pedido pronto para solicitar a cópia do seu prontuário na unidade antiga.</p>
+
+      <form class="card" id="form-mudanca" autocomplete="off">
+        <div class="grade">
+          <label>Unidade de saúde antiga<input name="unidade" placeholder="Ex.: UBS Jardim América" required></label>
+          <label>Cidade / UF antiga<input name="cidadeAntiga" placeholder="Ex.: Goiânia - GO" required></label>
+          <label>Nova cidade / UF<input name="cidadeNova" placeholder="Ex.: Fortaleza - CE" required></label>
+          <label>Período de atendimento<input name="periodo" placeholder="Ex.: 2019 a 2026"></label>
+        </div>
+        <div class="linha-acoes">
+          <button class="btn btn-primario" type="submit">Gerar pedido</button>
+        </div>
+      </form>
+
+      <div class="card carta" id="carta" hidden></div>
+      <div class="linha-acoes" id="carta-acoes" hidden>
+        <button class="btn btn-primario" id="btn-imprimir" type="button">Imprimir ou salvar em PDF</button>
+        <button class="btn btn-secundario" id="btn-copiar-carta" type="button">Copiar texto</button>
+      </div>
+
+      <div class="card checklist-card">
+        <h3>Checklist da mudança</h3>
+        <ul class="checklist">
+          <li>Documento com foto e Cartão SUS (CNS)</li>
+          <li>Comprovante de endereço da cidade nova</li>
+          <li>Procure a UBS mais perto da sua casa nova e atualize seu cadastro</li>
+          <li>Leve receitas e laudos recentes, ou o QR Code da sua ficha</li>
+          <li>Confira suas vacinas no app Meu SUS Digital</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SOBRE -->
+    <section class="view" id="view-sobre">
+      <h2>Sobre o projeto</h2>
+
+      <div class="card">
+        <h3>O problema</h3>
+        <p>No Brasil, o histórico de saúde de uma pessoa fica espalhado. Quem é atendida em outro estado chega sem informações, e quem se muda de cidade precisa pedir o prontuário em papel para levar à unidade nova.</p>
+        <p>O Ministério da Saúde criou a <strong>RNDS (Rede Nacional de Dados em Saúde)</strong> para integrar esses dados, usando o padrão <strong>HL7 FHIR</strong>. Mas a integração ainda é desigual: depende de cada município ter prontuário eletrônico, certificado digital, internet e sistemas adaptados.</p>
+      </div>
+
+      <div class="card">
+        <h3>A solução</h3>
+        <p>A <strong>Minha Pasta de Saúde</strong> coloca o histórico nas mãos da paciente e funciona mesmo onde a integração ainda não chegou:</p>
+        <ul class="lista-pontos">
+          <li>Leitura de receitas, exames e cartões de vacina pela câmera, que preenche a ficha sozinha</li>
+          <li>Ficha de saúde pessoal, com onde cada atendimento foi feito e por qual profissional</li>
+          <li>Informação de onde a paciente pega cada remédio (SUS, Farmácia Popular ou compra própria)</li>
+          <li>Compartilhamento por QR Code, com validade e escolha do que mostrar</li>
+          <li>Aba Documentos: receitas com aviso de vencimento e prontuários de várias cidades numa linha do tempo</li>
+          <li>Arquivo do prontuário recebido do posto (por e-mail, WhatsApp ou foto)</li>
+          <li>Ficha impressa para quem prefere papel</li>
+          <li>Exportação no padrão HL7 FHIR, o mesmo usado pela RNDS</li>
+          <li>Pedido pronto de cópia do prontuário ao mudar de cidade</li>
+          <li>Visual pensado para idosos: letra grande, alto contraste e botões grandes</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Privacidade (LGPD)</h3>
+        <p>Dados de saúde são dados sensíveis. Nesta versão, nada é guardado em servidor: a ficha e os documentos ficam só no aparelho da paciente, a leitura das fotos acontece no próprio aparelho e o resumo viaja dentro do QR Code. Ela escolhe o que compartilhar e por quanto tempo.</p>
+      </div>
+
+      <div class="card">
+        <h3>Próximos passos</h3>
+        <ul class="lista-pontos">
+          <li>Parceria com uma secretaria de saúde credenciada na RNDS</li>
+          <li>Login com gov.br e leitura das vacinas e exames já registrados na RNDS</li>
+          <li>Receber o prontuário do posto direto no app, sem precisar baixar do e-mail</li>
+          <li>Sincronização segura na nuvem, para não perder os dados ao trocar de celular</li>
+          <li>Criptografia do resumo compartilhado</li>
+          <li>Leitura de letra à mão com inteligência artificial</li>
+        </ul>
+      </div>
+
+      <p class="sub pequeno centro">Projeto criado para o 1º Hackathon Tech Girls · Tema: Saúde Pública. Todos os dados de exemplo são fictícios.</p>
+    </section>
+
+    <!-- VISÃO DO MÉDICO (abre pelo QR Code) -->
+    <section class="view" id="view-medico"><div id="medico-conteudo"></div></section>
+
+  </main>
+
+  <!-- Visualizador em tela cheia -->
+  <div class="visor" id="visor" hidden>
+    <div class="visor-topo">
+      <strong id="visor-titulo"></strong>
+      <button class="btn btn-secundario btn-pequeno" id="visor-fechar" type="button">✕ Fechar</button>
+    </div>
+    <img id="visor-img" alt="">
+  </div>
+
+  <!-- Folha de impressão da ficha (só aparece ao imprimir) -->
+  <div id="impressao"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/qrcode.js"></script>
+  <script src="js/lz-string.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
