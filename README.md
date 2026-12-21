@@ -2,7 +2,7 @@
 
 Projeto do **1º Hackathon Tech Girls**, tema **Saúde Pública**.
 
-🔗 **Acesse o app:** [link da HostGator]
+🔗 **Acesse o app:** [https://drielehardt1797423182239.0890105.meusitehostgator.com.br]
 
 ## O problema
 
